@@ -1,0 +1,59 @@
+{
+  "tasks": [
+    {
+      "id": "task-1",
+      "description": "Set up project structure, DB schema, and core database module",
+      "files": [
+        "pyproject.toml",
+        "transactguard/__init__.py",
+        "transactguard/db.py",
+        "schema/init.sql"
+      ],
+      "test_file": "tests/unit/test_task_1_db.py",
+      "architecture_file": "architecture/task-1.md"
+    },
+    {
+      "id": "task-2",
+      "description": "Implement SFTP watcher and ETL pipeline",
+      "files": [
+        "transactguard/watcher.py",
+        "transactguard/etl.py"
+      ],
+      "test_file": "tests/unit/test_task_2_etl.py",
+      "architecture_file": "architecture/task-2.md"
+    },
+    {
+      "id": "task-3",
+      "description": "Implement statistical baseline builder and anomaly detection engine",
+      "files": [
+        "transactguard/baselines.py",
+        "transactguard/detection.py"
+      ],
+      "test_file": "tests/unit/test_task_3_detection.py",
+      "architecture_file": "architecture/task-3.md"
+    },
+    {
+      "id": "task-4",
+      "description": "Implement audit report CLI with CSV/JSON output and webhook support",
+      "files": [
+        "transactguard/report.py"
+      ],
+      "test_file": "tests/unit/test_task_4_report.py",
+      "architecture_file": "architecture/task-4.md"
+    },
+    {
+      "id": "task-5",
+      "description": "Write pytest suites, Dockerfile, docker-compose, and GitHub Actions CI",
+      "files": [
+        "tests/test_etl.py",
+        "tests/test_detection.py",
+        "tests/test_report.py",
+        "Dockerfile",
+        "docker-compose.yml",
+        ".github/workflows/ci.yml"
+      ],
+      "test_file": "tests/unit/test_task_5_smoke.py",
+      "architecture_file": "architecture/task-5.md"
+    }
+  ]
+}
