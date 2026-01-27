@@ -33,7 +33,7 @@ def db_path(tmp_path: Path) -> Path:
 
 @pytest.fixture()
 def conn(db_path: Path) -> sqlite3.Connection:
-    c = get_connection(db_path)
+    c = get_connection()
     yield c
     c.close()
 
@@ -85,7 +85,7 @@ class TestReportSummary:
 
 class TestBuildReport:
     def test_build_report_empty_db(self, db_path: Path):
-        with patch("transactguard.report.get_connection", return_value=get_connection(db_path)):
+        with patch("transactguard.report.get_connection", return_value=get_connection()):
             summary = build_report("2026-01-01", "2026-01-31")
         assert summary.total_batches == 0
         assert summary.total_records == 0
@@ -98,7 +98,7 @@ class TestBuildReport:
         _insert_job_log(conn, "b3", "2026-01-20", 30)
         _insert_job_log(conn, "b4", "2025-12-31", 5)  # out of range
 
-        with patch("transactguard.report.get_connection", return_value=get_connection(db_path)):
+        with patch("transactguard.report.get_connection", return_value=get_connection()):
             summary = build_report("2026-01-01", "2026-01-31")
         assert summary.total_batches == 3
 
@@ -107,7 +107,7 @@ class TestBuildReport:
         _insert_job_log(conn, "b2", "2026-01-10", 20)
         _insert_job_log(conn, "b3", "2026-01-20", 30)
 
-        with patch("transactguard.report.get_connection", return_value=get_connection(db_path)):
+        with patch("transactguard.report.get_connection", return_value=get_connection()):
             summary = build_report("2026-01-01", "2026-01-31")
         assert summary.total_records == 60
 
@@ -116,7 +116,7 @@ class TestBuildReport:
         _insert_anomaly(conn, "e2", "2026-01-10", "velocity")
         _insert_anomaly(conn, "e3", "2026-01-15", "zscore")
 
-        with patch("transactguard.report.get_connection", return_value=get_connection(db_path)):
+        with patch("transactguard.report.get_connection", return_value=get_connection()):
             summary = build_report("2026-01-01", "2026-01-31")
         assert summary.anomalies_by_rule.get("velocity") == 2
         assert summary.anomalies_by_rule.get("zscore") == 1
@@ -126,7 +126,7 @@ class TestBuildReport:
         _insert_anomaly(conn, "e2", "2026-01-10", "zscore", overridden=1)
         _insert_anomaly(conn, "e3", "2026-01-15", "velocity", overridden=0)
 
-        with patch("transactguard.report.get_connection", return_value=get_connection(db_path)):
+        with patch("transactguard.report.get_connection", return_value=get_connection()):
             summary = build_report("2026-01-01", "2026-01-31")
         assert summary.override_count == 2
 
@@ -135,12 +135,12 @@ class TestBuildReport:
         _insert_anomaly(conn, "e2", "2026-02-01", "velocity")  # after range
         _insert_anomaly(conn, "e3", "2026-01-15", "velocity")  # in range
 
-        with patch("transactguard.report.get_connection", return_value=get_connection(db_path)):
+        with patch("transactguard.report.get_connection", return_value=get_connection()):
             summary = build_report("2026-01-01", "2026-01-31")
         assert summary.anomalies_by_rule.get("velocity") == 1
 
     def test_build_report_date_range_fields(self, db_path: Path):
-        with patch("transactguard.report.get_connection", return_value=get_connection(db_path)):
+        with patch("transactguard.report.get_connection", return_value=get_connection()):
             summary = build_report("2026-01-01", "2026-01-31")
         assert summary.date_range_start == "2026-01-01"
         assert summary.date_range_end == "2026-01-31"
