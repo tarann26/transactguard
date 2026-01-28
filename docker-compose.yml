@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  sftp:
+    image: atmoz/sftp:latest
+    ports:
+      - "2222:22"
+    environment:
+      - SFTP_USERS=transactguard:transactguard:1000
+    volumes:
+      - ./data/sftp-drop:/home/transactguard/upload
+    healthcheck:
+      test: ["CMD", "timeout", "2", "sftp", "-P", "22", "transactguard@localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  transactguard:
+    build: .
+    container_name: transactguard-pipeline
+    depends_on:
+      sftp:
+        condition: service_healthy
+    environment:
+      - TRANSACTGUARD_DB=/app/transactguard.db
+      - TRANSACTGUARD_SFTP_HOST=sftp
+      - TRANSACTGUARD_SFTP_PORT=22
+      - TRANSACTGUARD_SFTP_USER=transactguard
+      - TRANSACTGUARD_SFTP_KEY=
+    volumes:
+      - ./data:/app/data
+      - ./transactguard.db:/app/transactguard.db
+    command: >
+      bash -c "
+        echo 'Waiting for SFTP server...' &&
+        sleep 5 &&
+        tg-watch --sftp-host sftp --sftp-port 22 --sftp-user transactguard --sftp-remote-dir / &&
+        tg-etl &&
+        tg-baseline &&
+        tg-detect &&
+        tg-report --start 2026-01-01 --end 2026-12-31 --format csv --out /app/data/audit_report.csv
+      "
